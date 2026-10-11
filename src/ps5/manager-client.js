@@ -32,7 +32,7 @@ async function request(target, route, { method = 'GET', body, signal, timeout = 
 
 async function identify(target, signal) {
   const version = await request(target, '/api/version', { signal });
-  if (version !== '1.4.1') throw Object.assign(new Error(`Unsupported PKG Manager version: ${version}`), { code: 'UNSUPPORTED_MANAGER_VERSION' });
+  if (version !== '1.5.1') throw Object.assign(new Error(`Unsupported PKG Manager version: ${version}`), { code: 'UNSUPPORTED_MANAGER_VERSION' });
   const [upload, install] = await Promise.all([
     request(target, '/api/upload/status', { signal }),
     request(target, '/api/poll', { signal }),
@@ -42,7 +42,9 @@ async function identify(target, signal) {
       typeof install.pkg_path !== 'string') {
     throw Object.assign(new Error('Unrecognized PKG Manager API'), { code: 'UNRECOGNIZED_MANAGER' });
   }
-  return { version, upload, install };
+  const queue = await request(target, '/api/queue', { signal });
+  if (!Array.isArray(queue?.jobs)) throw Object.assign(new Error('Unrecognized installation queue'), { code: 'UNRECOGNIZED_MANAGER' });
+  return { version, upload, install, queueBusy: queue.jobs.some(job => ['queued', 'checking', 'preparing', 'installing', 'canceling', 'blocked'].includes(job.state)) };
 }
 
 function uploadPort(init) {
@@ -53,7 +55,7 @@ function uploadPort(init) {
 }
 
 function loadDecision(identity, reload = false) {
-  if (identity.upload.active || identity.install.is_installing) {
+  if (identity.upload.active || identity.install.is_installing || identity.queueBusy) {
     if (reload) throw Object.assign(new Error('PKG Manager is busy'), { code: 'MANAGER_BUSY' });
     return 'alreadyRunningBusy';
   }

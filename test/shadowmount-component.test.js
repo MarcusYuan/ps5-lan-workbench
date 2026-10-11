@@ -17,7 +17,7 @@ async function cacheFixture(t) {
   return dir;
 }
 
-for (const id of ['shadowMountPlus', 'shadowMountPlusBeta3', 'garlicSaveMgr']) {
+for (const id of ['shadowMountPlus', 'shadowMountPlusLatest', 'garlicSaveMgr']) {
   for (const route of ['direct', 'mirror']) {
     test(`${id} rejects corrupted ELF via ${route} without replacing the cache`, async t => {
       const dir = await cacheFixture(t);
@@ -54,17 +54,17 @@ test('canceling a ShadowMountPlus download removes the temporary file and retain
   assert.deepEqual(await fs.readdir(dir), ['shadowMountPlus.elf']);
 });
 
-test('beta3 failure preserves beta2 in its independent cache', async t => {
+test('beta5-fix1 failure preserves beta2 in its independent cache', async t => {
   const dir = await cacheFixture(t);
   const beta2File = cachePath(dir, 'shadowMountPlus');
   const prior = Buffer.from('existing beta2 cache');
   await fs.writeFile(beta2File, prior);
-  await assert.rejects(download(dir, 'shadowMountPlusBeta3', {
-    fetchImpl: async () => new Response(Buffer.alloc(component('shadowMountPlusBeta3').size)),
+  await assert.rejects(download(dir, 'shadowMountPlusLatest', {
+    fetchImpl: async () => new Response(Buffer.alloc(component('shadowMountPlusLatest').size)),
   }), /checksum mismatch/);
   assert.deepEqual(await fs.readFile(beta2File), prior);
   assert.deepEqual(await fs.readdir(dir), ['shadowMountPlus.elf']);
-  assert.equal(component('shadowMountPlusBeta3').prerelease, true);
+  assert.equal(component('shadowMountPlusLatest').prerelease, undefined);
 });
 
 test('every downloadable component is exposed by a card or version choice in the shipped interface', async () => {

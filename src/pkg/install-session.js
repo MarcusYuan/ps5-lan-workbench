@@ -1,7 +1,7 @@
 'use strict';
 
 const fs = require('node:fs');
-const crypto = require('node:crypto');
+const queue = require('./install-queue');
 const { request, identify, uploadPort } = require('../ps5/manager-client');
 const { assertUnchanged } = require('./file');
 
@@ -11,16 +11,20 @@ const MAX_FLIGHTS = 2;
 async function install(selected, target, { signal, onUpdate = () => {} } = {}) {
   await assertUnchanged(selected);
   const identity = await identify(target, signal);
-  if (identity.upload.active || identity.install.is_installing)
+  if (identity.upload.active || identity.install.is_installing || identity.queueBusy)
     throw Object.assign(new Error('PKG Manager is busy'), { code: 'MANAGER_BUSY' });
   const eligibility = await request(target, '/api/upload/check', { method: 'POST', body: selected.details, signal });
   if (eligibility?.can_install !== true)
     throw Object.assign(new Error(eligibility?.install_disabled_reason || 'PKG cannot be installed'), { code: 'PKG_INELIGIBLE' });
 
-  const owner = crypto.randomBytes(32).toString('hex');
+  return queue.run(selected, target, { signal, onUpdate }, context => transfer(selected, target, { signal, onUpdate }, context));
+}
+
+async function transfer(selected, target, { signal, onUpdate }, context) {
+  const owner = context.owner;
   const details = selected.details;
   const init = await request(target, '/api/upload/init', {
-    method: 'POST', signal, body: { filename: selected.name, total: selected.size, owner, session_id: '',
+    method: 'POST', signal, body: { filename: selected.name, total: selected.size, owner, queue_id: context.id, session_id: '',
       title_name: details.title_name, title_id: details.title_id,
       app_version: details.app_version, pkg_type: details.pkg_type },
   });
@@ -47,12 +51,12 @@ async function install(selected, target, { signal, onUpdate = () => {} } = {}) {
   let stopResolve;
   let stopReject;
   const done = new Promise((resolve, reject) => { stopResolve = resolve; stopReject = reject; });
+  // Cancellation may arrive while the socket handshake is still pending.
+  void done.catch(() => {});
   const fail = cause => { if (!finished) { finished = true; stopReject(cause); } };
   const succeed = () => { if (!finished) { confirmed = true; finished = true; stopResolve({ status: 'confirmed', sessionId: sid }); } };
   const cancel = async () => {
-    const result = await request(target, '/api/upload/cancel', { method: 'POST',
-      body: { owner, session_id: sid }, timeout: 5000 }).catch(() => null);
-    return result?.success === true;
+    return context.cancel().then(() => true, () => false);
   };
   const abort = async () => {
     const confirmed = await cancel();
@@ -118,26 +122,24 @@ async function install(selected, target, { signal, onUpdate = () => {} } = {}) {
     if (pollBusy || finished) return;
     pollBusy = true;
     try {
+      context.checkAbort();
+      const job = await context.job();
+      if (job.state === 'completed') { succeed(); return; }
+      if (['failed', 'blocked', 'canceled', 'aborted'].includes(job.state))
+        throw Object.assign(new Error(job.error || 'Installation failed'), { code: 'INSTALL_FAILED' });
+      if (job.state === 'submitted')
+        throw Object.assign(new Error('PS5 accepted submission; completion is unknown'), { code: 'RESULT_UNCONFIRMED' });
       const upload = await request(target, '/api/upload/status', { timeout: 5000 });
+      if (finished) return;
       if (upload.session_id && upload.session_id !== sid) throw Object.assign(new Error('Upload session replaced'), { code: 'SESSION_CHANGED' });
       if (!installStarted && upload.header_ready) {
-        const current = await request(target, '/api/poll', { timeout: 5000 });
-        if (current.is_installing && current.pkg_path !== ownPath)
-          throw Object.assign(new Error('Another installation is running'), { code: 'MANAGER_BUSY' });
-        if (!current.is_installing) {
-          const launched = await request(target, '/api/install', { method: 'POST', body: { path: ownPath }, timeout: 15000 });
-          if (!launched?.success) throw Object.assign(new Error(launched?.error || 'Installation rejected'), { code: 'INSTALL_REJECTED' });
-        }
+        await context.attach(ownPath);
         installStarted = true;
         onUpdate({ phase: 'installing', installProgress: null });
       }
       if (installStarted) {
-        const status = await request(target, '/api/poll', { timeout: 5000 });
-        if (status.pkg_path !== ownPath) throw Object.assign(new Error('Installation status no longer matches this session'), { code: 'RESULT_UNCONFIRMED' });
-        onUpdate({ phase: 'installing', installProgress: Number.isFinite(status.progress) ? status.progress : null });
-        if (status.failed) throw Object.assign(new Error(status.status || 'PS5 installation failed'), { code: 'INSTALL_FAILED' });
-        if (status.completed === true) succeed();
-        else if (!status.is_installing) throw Object.assign(new Error('Installation result unknown'), { code: 'RESULT_UNCONFIRMED' });
+        if (job.path && job.path !== ownPath) throw Object.assign(new Error('Installation path changed'), { code: 'RESULT_UNCONFIRMED' });
+        onUpdate({ phase: 'installing', installProgress: Number.isFinite(job.progress) ? job.progress : null });
       }
       if (Date.now() - lastReply > 15000 && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ op: 'ping' }));
       if (Date.now() - lastReply > 60000) throw Object.assign(new Error('Upload stalled'), { code: 'UPLOAD_STALLED' });

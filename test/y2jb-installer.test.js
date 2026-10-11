@@ -190,7 +190,7 @@ test('installer only accepts prepared requests, allowlisted title IDs and valid 
 
 test('DAT download failure preserves independent caches and never accepts truncated data', async t => {
   const f = await fixture(t);
-  for (const id of ['y2jb', 'y2jbDev']) {
+  for (const id of ['y2jb', 'y2jbLegacy']) {
     const file = cachePath(f.dir, id); await fs.writeFile(file, old);
     assert.ok(file.endsWith('.dat'));
     await assert.rejects(download(f.dir, id, { fetchImpl: async () => new Response(bytes) }), /checksum mismatch/);

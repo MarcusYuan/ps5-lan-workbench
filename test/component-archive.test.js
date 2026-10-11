@@ -33,14 +33,14 @@ test('invalid GBAtemp attachment preserves cache and removes temporary download 
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'component-cache-'));
   try {
     const prior = Buffer.from('previous cache');
-    await fs.writeFile(cachePath(dir, 'kstuffLite'), prior);
+    await fs.writeFile(cachePath(dir, 'kstuffDrakmor'), prior);
     let requested;
-    await assert.rejects(download(dir, 'kstuffLite', { downloadRoute: 'mirror', fetchImpl: async url => {
+    await assert.rejects(download(dir, 'kstuffDrakmor', { downloadRoute: 'mirror', fetchImpl: async url => {
       requested = url;
-      return new Response(Buffer.alloc(component('kstuffLite').archive.size));
+      return new Response(Buffer.alloc(component('kstuffDrakmor').archive.size));
     } }), /checksum mismatch/);
-    assert.equal(requested, component('kstuffLite').url);
-    assert.deepEqual(await fs.readFile(cachePath(dir, 'kstuffLite')), prior);
-    assert.deepEqual(await fs.readdir(dir), ['kstuffLite.elf']);
+    assert.equal(requested, component('kstuffDrakmor').url);
+    assert.deepEqual(await fs.readFile(cachePath(dir, 'kstuffDrakmor')), prior);
+    assert.deepEqual(await fs.readdir(dir), ['kstuffDrakmor.elf']);
   } finally { await fs.rm(dir, { recursive: true, force: true }); }
 });

@@ -77,11 +77,11 @@ Windows 使用临时的 DHCP／静态地址共存设置；网卡已有可用地�
 3. Payload Manager v0.5.2 的“检查状态”和“打开管理页面”无需先下载 ELF；应用通过固定端口 8084 检查版本与服务响应，确认后才打开官方页面。加载时若已运行则不重复发送；发送后最多等待 30 秒确认，超时只报告“已发送，启动未确认”。Payload Manager 可能执行主机已有自动加载列表，本应用不会修改该列表。
 4. 在“安装本地 PKG”区选择或拖入电脑上的单个 `.pkg`，点击“安装到 PS5”。应用通过 PKG Manager Direct Install 分段传输，无需 SMB 共享，也不依赖 9021。保持电脑和源文件可用，直到 PS5 返回安装结果。
 
-在 7.00–13.60 固件上，WebKit Autoloader 默认 ELF Loader 可能仅接受 PS5 本机连接。若需从电脑发送 ELF，请先按[上游说明](https://github.com/itsPLK/ps5-webkit-autoloader/blob/v0.5.2/README.md)启用局域网连接。Payload Manager 与 PKG Manager 是不同程序。
+在 7.00–13.60 固件上，WebKit Autoloader 默认 ELF Loader 可能仅接受 PS5 本机连接。若需从电脑发送 ELF，请先按[上游说明](https://github.com/itsPLK/ps5-webkit-autoloader/blob/v0.6.1/README.md)启用局域网连接。Payload Manager 与 PKG Manager 是不同程序。
 
-固定版本：WebKit Autoloader v0.5.2、PKG Manager v1.4.1、Kstuff FPKG 1.13-fpkg-dr-test5、Payload Manager v0.5.2、ShadowMountPlus 1.7beta2（默认）/ 1.7beta3（可选预发布）、FTP Server（drakmor）1.16-ng-stable、PS5 Web File Manager v1.9。缓存的旧版 Autoloader ELF 需重新下载才能通过新版校验。Autoloader v0.5.2 的 Relapse 需要有效的 Wi-Fi 或以太网连接，即使没有互联网也需要。
+固定版本：WebKit Autoloader v0.6.1、PKG Manager v1.5.1、EchoStretch Kstuff-lite v1.11 Beta / drakmor Kstuff FPKG 1.13-fpkg-dr-test5、Payload Manager v0.5.2、ShadowMountPlus 1.7beta2（默认）/ 1.7-beta5fix1（可选新版）、FTP Server 1.16-ng-stable、PS5 Web File Manager v1.10。旧缓存若不匹配新版校验需重新下载；既有 PS5 安装不会自动升级。
 
-[Autoloader v0.5.2](https://github.com/itsPLK/ps5-webkit-autoloader/releases/tag/v0.5.2) 移除了启动遮罩，打开入口即可看到加载及注入日志；上游还简化了固件检测，并为 9.05 / 11.40 自动选择 Poops。应用只在用户点击“下载”时获取新版，既有 PS5 安装不会自动升级；下载后按上游说明加载安装器，并在主机确认结果。新版 ELF 的大小及 SHA-256 已与 GitHub 附件元数据核对，固件兼容性仍以实机结果为准。
+[Autoloader v0.6.1](https://github.com/itsPLK/ps5-webkit-autoloader/releases/tag/v0.6.1) 修复了 9.05 / 11.40 / 11.60 的 Poops 偏移；上游说明 Relapse 仍不支持 9.05 / 11.40。只在用户点击“下载”时获取，下载后按上游说明加载安装器并在主机确认结果；固件兼容性待实机验证。
 
 发送 FTP Server 后，在主机上确认启动，再用 FTP 客户端连接 PS5 地址的 2121 端口。发送 Web File Manager 后，在浏览器打开 `http://<PS5-IP>:<通知中的端口>/`；默认 8888，端口占用时尝试更高端口，以启动通知为准。这两个组件只报告发送结果，本项目尚未验证其在 13.40 上的运行。解压功能需要另行获取上游 `wfm-7zip-helper.elf`；本应用不下载或安装此 helper。
 
@@ -91,8 +91,8 @@ Kstuff 改为用户指定的 [GBAtemp test5 附件](https://gbatemp.net/attachme
 
 这是首次破解后的 FTP 安装功能，不依赖 9021；PS5 必须已有可访问 `/user/download` 的匿名 FTP 服务，默认端口 2121。按 [Y2JB Autoloader 上游说明](https://github.com/itsPLK/ps5-y2jb-autoloader#setup-instructions)准备兼容的 YouTube、账号及更新阻止设置。应用不会安装 YouTube PKG、修改账号、修改系统数据库或恢复系统备份。
 
-- 默认可选 [v0.9.1 正式版](https://github.com/itsPLK/ps5-y2jb-autoloader/releases/tag/v0.9.1-36381e4)：尚未集成 Relapse；其发布说明指出 12.70 以上仍需其他内核漏洞，不能把新版 YouTube 用户态支持理解为完整破解支持。
-- 可选 [v1.0.0-dev-794049f](https://github.com/itsPLK/ps5-y2jb-autoloader/releases/tag/v1.0.0-dev-794049f)：Relapse 目标固件为 10.20–13.60，属于需要测试的预发布版。两个版本均未由本项目实机验证。
+- 默认 [v1.0.0-fb17d16 正式版](https://github.com/itsPLK/ps5-y2jb-autoloader/releases/tag/v1.0.0-fb17d16)：上游标注 Relapse 适用于 8.00–13.60（不含 9.05 / 11.40），需要有效 Wi-Fi 或以太网连接。未由本项目实机验证。
+- 保留 [v0.9.1 旧版](https://github.com/itsPLK/ps5-y2jb-autoloader/releases/tag/v0.9.1-36381e4)：未集成 Relapse，12.70 以上仍需其他适用内核漏洞。旧开发版不再提供；版本分别缓存和校验。
 - 两个版本的 `download0.dat` 均为 336,789,504 字节，按需从上游下载并独立缓存。固定大小及 SHA-256 已核对 GitHub 发布附件元数据，不随应用打包。
 
 保存 PS5 地址，在组件卡片选择版本、实际安装的 YouTube 应用 ID（PPSA01650 / PPSA01651 / PPSA01652）及 FTP 端口。完全关闭 YouTube，确认准备完成后点击“通过 FTP 安装”。仅下载文件不会改变 PS5。
@@ -103,13 +103,21 @@ Kstuff 改为用户指定的 [GBAtemp test5 附件](https://gbatemp.net/attachme
 
 显示“文件已安装”仅表示 FTP 文件部署完成。请在 PS5 打开 YouTube 确认实际执行；后续每次重启仍需运行入口。在没有 `autoload.txt` 时会启动 Payload Manager，可在那里配置所需插件的自动加载。现有 `autoload.txt` 会影响启动行为，USB 配置优先；如需脱离 USB，按上游说明将配置和载荷放到主机内部存储。安装器不会自动把电脑已下载的其他插件配置成自动加载，也不能保证所有插件组合兼容。
 
+### Kstuff 两条发布线
+
+提供 EchoStretch Kstuff-lite v1.11 Beta 和 drakmor Kstuff FPKG 1.13-fpkg-dr-test5；两条线分别显示来源、下载、缓存和校验，不跨线比较版本号。每次启动只选择一条线加载，切换前重启 PS5。新版 ShadowMountPlus 文档指向 EchoStretch 线，drakmor test5 组合未确认；均待实机验证。旧 drakmor 缓存使用历史 ID，升级后需要在对应卡片重新下载。
+
+如果主机还在运行旧版 PKG Manager，请先等待安装任务结束，重启 PS5，再加载 v1.5.1；软件不会覆盖正在运行的其他版本。
+
+PKG Manager v1.5.1 使用主机安装队列：桌面创建独立归属任务，保持心跳，队列选中后上传并绑定 RAM 会话，通过对应队列任务确认结果。取消只针对本任务；主机接受请求、传输完成与安装成功仍分别报告。
+
 ### ShadowMountPlus 镜像加载
 
 本应用支持用户主动下载、校验并推送 [ShadowMountPlus 1.7beta2](https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7beta2) 的 `shadowmountplus.elf`；不将该 ELF 附带在构建包中。固定大小和 SHA-256 已与 GitHub 发布附件核对。上游说明列出 Kstuff-lite v1.07+ 作为运行环境，1.7 系列声明支持至 13.60；本项目尚未验证具体固件、游戏或当前 Kstuff FPKG 测试版的组合。
 
-版本选择默认保留 **1.7beta2**，也可选择 [1.7beta3（预发布）](https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7beta3)。beta3 的大小及 SHA-256 已与 GitHub 附件元数据核对；上游更新包括自定义扫描路径下的 backports 挂载修复、ffpfsc 挂载参数调整，以及禁用 API 时不再自动创建图标。该更新未确认能解决游戏启动黑屏，beta3 的游戏运行尚未实机验证。
+版本默认保留 **1.7beta2**，可选 [1.7-beta5fix1](https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7-beta5fix1)，替代旧 beta3 选项。新版移除了旧 Kstuff 自动暂停和延迟调节，要求使用最新版 Kstuff 且不要使用 EtaHEN。README 链接指向 [EchoStretch Kstuff-lite v1.07+](https://github.com/EchoStretch/kstuff-lite)，该线当前为 v1.11 Beta；不能据此确认 drakmor test5 组合兼容。新版运行待实机验证，未确认能解决启动黑屏。
 
-试用方法：先在 PS5 完全关闭游戏，在 ShadowMountPlus 卡片的“版本”选择 beta3 → “下载” → “加载到 PS5”，然后检查主机启动通知与日志。两个版本独立缓存和校验，选择版本本身不会下载或发送文件。需要切回时选择 beta2，已缓存并通过校验则可直接再次加载；否则先下载。切换只更换所发送的 ELF，不恢复 PS5 上的配置或数据；无需仅为换插件重复上传游戏。
+试用方法：完全关闭游戏，选择 beta5-fix1 → “下载” → “加载到 PS5”，在主机确认启动。两个版本独立缓存和校验；切回 beta2 只更换 ELF，不恢复主机配置或数据，无需仅为切换插件重新上传游戏。
 
 1. 在 PS5 准备允许电脑连接的 ELF Loader 和兼容的 Kstuff 环境。
 2. 先完全关闭游戏，在“安装插件”选择 ShadowMountPlus 版本，再点击“下载” → “加载到 PS5”，检查主机的 ShadowMount+ 启动通知。本应用显示“ELF 已发送”只确认传输；未通过 API 确认服务运行或扫描结果。

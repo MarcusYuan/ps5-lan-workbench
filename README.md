@@ -138,7 +138,7 @@ Windows 首次默认选中热点模式，macOS 默认单网卡；之后记住用
 完整游戏目录或 `.exfat`／`.ffpkg` 镜像在第 6 步使用“发送游戏目录 / 镜像”，具体操作如下：
 
 1. 在 PS5 启动支持匿名登录的 FTP Server，默认端口 `2121`，发送文件到 `/data/homebrew/`；已有同名目标会被拒绝。
-2. 先在 PS5 完全关闭游戏。在“安装插件”选择 **ShadowMountPlus 1.7beta2（默认）**或 **1.7beta3（可选预发布）**，点击“下载” → “加载到 PS5”，到主机确认启动。它需要与固件匹配的 Kstuff 运行环境；当前 Kstuff FPKG 测试版组合未经实机验证。两个版本独立缓存，可选择 beta2 再次加载；beta3 未确认能解决启动黑屏。
+2. 先在 PS5 完全关闭游戏。在“安装插件”选择 **ShadowMountPlus 1.7beta2（默认）**或 **1.7-beta5fix1（可选新版）**，点击“下载” → “加载到 PS5”，到主机确认启动。它需要与固件匹配的 Kstuff 运行环境；当前 Kstuff FPKG 测试版组合未经实机验证。两个版本独立缓存，可选择 beta2 再次加载；新版要求最新版 Kstuff 且不要使用 EtaHEN，文档指向 EchoStretch Kstuff-lite；本工具同时保留 drakmor 测试线，组合兼容性待验证。每次启动选择一条 Kstuff 线，切换前重启 PS5。
 3. 在 PS5 检查 ShadowMountPlus 的扫描和游戏注册通知，再尝试启动。已上传的 `PPSA22999.exfat` 无需仅为加载插件重新上传。
 
 镜像通过加载器扫描、注册和挂载，`.pkg` 则通过 PKG Manager 安装。[ShadowMountPlus 使用与排查](guides/usage.zh-CN.md#shadowmountplus-镜像加载) · [目录与镜像传输说明](guides/usage.zh-CN.md#游戏目录与镜像的-ftp-发送)
@@ -147,7 +147,7 @@ Windows 首次默认选中热点模式，macOS 默认单网卡；之后记住用
 
 首次通过其他入口完成破解后，准备符合上游要求的 YouTube 应用、账号与更新阻止设置，并开启 FTP。在“安装插件 → 入口与插件管理 → Y2JB Autoloader”选择版本和已安装的 YouTube 应用 ID，下载后完全关闭 YouTube，确认准备完成，再点击“通过 FTP 安装”。软件会校验上传文件并备份原下载数据。
 
-以后重启 PS5，打开 YouTube 执行破解流程和配置好的自动加载插件，日常启动无需打开电脑端软件；这不是永久破解。没有 `autoload.txt` 时会启动 Payload Manager，需先配置你要自动加载的插件。最新 Relapse 版本为预发布，实机兼容性待验证。[安装前提、版本与恢复说明](guides/usage.zh-CN.md#y2jb-autoloader-安装)
+以后重启 PS5，打开 YouTube 执行破解流程和配置好的自动加载插件，日常启动无需打开电脑端软件；这不是永久破解。没有 `autoload.txt` 时会启动 Payload Manager，需先配置你要自动加载的插件。默认使用集成 Relapse 的 Y2JB v1.0.0 正式版，保留 v0.9.1 旧版；实机兼容性待验证。[安装前提、版本与恢复说明](guides/usage.zh-CN.md#y2jb-autoloader-安装)
 
 ## 遇到问题
 

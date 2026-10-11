@@ -99,6 +99,7 @@ test('running PKG Manager is reported without resending; explicit reload require
   for (const busy of [
     { upload: { active: true }, install: { is_installing: false } },
     { upload: { active: false }, install: { is_installing: true } },
+    { upload: { active: false }, install: { is_installing: false }, queueBusy: true },
   ]) {
     assert.equal(loadDecision(busy), 'alreadyRunningBusy');
     assert.throws(() => loadDecision(busy, true), cause => cause.code === 'MANAGER_BUSY');
@@ -118,6 +119,9 @@ test('Direct Install uses returned WebSocket port and confirms PS5 status', asyn
   let sessionId = 'testsession';
   let headerReady = false;
   let installStarted = false;
+  let owner;
+  let admitted = false;
+  let queuePolls = 0;
   let currentSeg = null;
   let received = 0;
   const wsServer = net.createServer(socket => {
@@ -160,12 +164,34 @@ test('Direct Install uses returned WebSocket port and confirms PS5 status', asyn
   await new Promise(resolve => wsServer.listen(0, '127.0.0.1', resolve));
   const control = http.createServer(async (req, res) => {
     const reply = value => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(value)); };
-    if (req.url === '/api/version') { res.end('1.4.1'); return; }
+    if (req.url === '/api/version') { res.end('1.5.1'); return; }
     if (req.url === '/api/upload/status') { reply({ active: headerReady, header_ready: headerReady, session_id: headerReady ? sessionId : '' }); return; }
     if (req.url === '/api/poll') { reply({ is_installing: false, pkg_path: installStarted ? `live:${sessionId}` : '', completed: installStarted, failed: false, progress: installStarted ? 100 : 0 }); return; }
     if (req.url === '/api/upload/check') { reply({ can_install: true }); return; }
-    if (req.url === '/api/upload/init') { reply({ success: true, session_id: sessionId, offset: 0, ws_port: wsServer.address().port }); return; }
-    if (req.url === '/api/install') { installStarted = true; reply({ success: true }); return; }
+    if (req.url === '/api/queue' && req.method === 'POST') {
+      let raw = ''; for await (const chunk of req) raw += chunk;
+      const job = JSON.parse(raw).jobs[0]; owner = job.owner; admitted = true;
+      assert.equal(job.total_bytes, selected.size); assert.equal(job.kind, selected.details.pkg_type);
+      reply({ success: true, ids: [7] }); return;
+    }
+    if (req.url === '/api/queue') {
+      queuePolls++;
+      reply({ jobs: admitted ? [{ id: 7, source_id: owner.slice(0, 16),
+        state: installStarted ? 'completed' : queuePolls === 2 ? 'queued' : 'preparing', progress: installStarted ? 100 : 0,
+        path: installStarted ? 'live:' + sessionId : '' }] : [] }); return;
+    }
+    if (req.url === '/api/upload/init') {
+      let raw = ''; for await (const chunk of req) raw += chunk;
+      const body = JSON.parse(raw); assert.equal(body.queue_id, 7); assert.equal(body.owner, owner);
+      reply({ success: true, session_id: sessionId, offset: 0, ws_port: wsServer.address().port }); return;
+    }
+    if (req.url === '/api/queue/attach') {
+      let raw = ''; for await (const chunk of req) raw += chunk;
+      assert.deepEqual(JSON.parse(raw), { id: 7, owner, path: 'live:' + sessionId });
+      assert.equal(headerReady, true); installStarted = true; reply({ success: true }); return;
+    }
+    if (['/api/queue/heartbeat', '/api/queue/disconnect', '/api/queue/cancel'].includes(req.url)) { reply({ success: true }); return; }
+    if (req.url === '/api/install') { assert.fail('Legacy install endpoint must not be used'); }
     if (req.url === '/api/upload/cancel') { reply({ success: true }); return; }
     res.statusCode = 404; res.end();
   });

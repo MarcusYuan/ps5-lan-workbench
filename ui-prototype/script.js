@@ -602,10 +602,10 @@
         loadButton.disabled ||= Boolean(remoteAction) || !$('#y2jb-prepared').checked ||
           !Number.isInteger(port) || port < 1 || port > 65535;
         for (const input of card.querySelectorAll('input, select')) input.disabled = Boolean(active) || Boolean(remoteAction) || downloading;
-        $('#y2jb-compatibility').textContent = t(id === 'y2jbDev' ? 'y2jb.devHelp' : 'y2jb.stableHelp');
+        $('#y2jb-compatibility').textContent = t(id === 'y2jbLegacy' ? 'y2jb.legacyHelp' : 'y2jb.stableHelp');
         const result = $('#y2jb-result');
         result.hidden = task?.type !== 'y2jb' || task.target?.address !== target.address;
-        result.textContent = result.hidden ? '' : `${task.target.address} · ${task.label === 'y2jbDev' ? 'v1.0.0-dev-794049f' : 'v0.9.1'} · ${task.destination || ''} · ${t(`remote.${task.phase}`, { progress: Math.round(task.transferProgress ?? 0) })}${task.error ? ` ${asText(task.error)}` : ''}${task.backupPath ? ` ${t('y2jb.backup', { path: task.backupPath })}` : ''}${task.recoveryPath ? ` ${t('y2jb.recovery', { path: task.recoveryPath })}` : ''}`;
+        result.textContent = result.hidden ? '' : `${task.target.address} · ${task.label === 'y2jbLegacy' ? 'v0.9.1' : 'v1.0.0-fb17d16'} · ${task.destination || ''} · ${t(`remote.${task.phase}`, { progress: Math.round(task.transferProgress ?? 0) })}${task.error ? ` ${asText(task.error)}` : ''}${task.backupPath ? ` ${t('y2jb.backup', { path: task.backupPath })}` : ''}${task.recoveryPath ? ` ${t('y2jb.recovery', { path: task.recoveryPath })}` : ''}`;
       }
       const runtime = card.querySelector('.component-runtime');
       const openButton = card.querySelector('.component-open');

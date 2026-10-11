@@ -604,7 +604,7 @@ if (helperIndex >= 0) {
       if (item.verification === 'pkgManager') {
         try {
           const existing = await manager.identify(target, signal);
-          if (existing.version === '1.4.1') {
+          if (existing.version === '1.5.1') {
             const decision = manager.loadDecision(existing, reload);
             if (decision !== 'send') return { status: decision };
           }
@@ -629,7 +629,7 @@ if (helperIndex >= 0) {
     });
   }
   async function installY2jb(_event, id, options) {
-    if (!['y2jb', 'y2jbDev'].includes(id)) throw error('Y2JB_COMPONENT', 'y2jb.preparationError');
+    if (!['y2jb', 'y2jbLegacy'].includes(id)) throw error('Y2JB_COMPONENT', 'y2jb.preparationError');
     y2jb.validateOptions(options);
     if (componentAborts.has(id)) throw error('DOWNLOAD_IN_PROGRESS', 'error.waitForDownload');
     return startRemote('y2jb', id, async (target, signal, update) => {
