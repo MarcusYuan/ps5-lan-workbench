@@ -15,20 +15,29 @@ const { selectPkg } = require('../src/pkg/file');
 const { install, SEGMENT_BYTES, MAX_FLIGHTS } = require('../src/pkg/install-session');
 const { component } = require('../src/components/catalog');
 
-async function fixturePkg(dir, size = 512) {
-  const file = path.join(dir, 'sample.pkg');
+async function fixturePkg(dir, { size = 512, homebrew = false } = {}) {
+  const file = path.join(dir, homebrew ? 'community-demo.pkg' : 'sample.pkg');
+  const titleId = homebrew ? 'HBRE00001' : 'CUSA00001';
+  const titleName = homebrew ? 'Community Demo' : 'Test package';
   const data = Buffer.alloc(512);
   data.set([0x7f, 0x43, 0x4e, 0x54], 0);
   data.writeUInt32BE(1, 0x10);
   data.writeUInt32BE(0x80, 0x18);
-  data.write('UP0000-CUSA00001_00-TESTPACKAGE0000', 0x40, 'utf8');
+  data.write(`UP0000-${titleId}_00-TESTPACKAGE0000`, 0x40, 'utf8');
   data.writeUInt32BE(0x2000, 0x80);
   data.writeUInt32BE(0xa0, 0x80 + 16);
-  const meta = Buffer.from(JSON.stringify({ titleName: 'Test package', titleId: 'CUSA00001', contentVersion: '1.00' }));
+  const meta = Buffer.from(JSON.stringify({ titleName, titleId, contentVersion: '1.00' }));
   data.writeUInt32BE(meta.length, 0x80 + 20);
   meta.copy(data, 0xa0);
-  await fsp.writeFile(file, data);
-  if (size > data.length) {
+  let bytes = data;
+  if (homebrew) {
+    const envelope = Buffer.alloc(512);
+    envelope.set([0x7f, 0x46, 0x49, 0x48]);
+    envelope.writeUInt32LE(envelope.length, 0x58);
+    bytes = Buffer.concat([envelope, data]);
+  }
+  await fsp.writeFile(file, bytes);
+  if (size > bytes.length) {
     const handle = await fsp.open(file, 'r+');
     try { await handle.truncate(size); } finally { await handle.close(); }
   }
@@ -46,7 +55,7 @@ test('target settings remain separate from the computer NIC and validate IPv4/po
 test('local PKG inspection supports a sparse 8 GiB file without reading it all', async () => {
   const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'ps5-pkg-test-'));
   try {
-    const file = await fixturePkg(dir, 8 * 1024 * 1024 * 1024);
+    const file = await fixturePkg(dir, { size: 8 * 1024 * 1024 * 1024 });
     const selected = await selectPkg(file);
     assert.equal(selected.size, 8 * 1024 * 1024 * 1024);
     assert.equal(selected.details.title_id, 'CUSA00001');
@@ -112,10 +121,13 @@ function serverFrame(value) {
   return Buffer.concat([Buffer.from([0x81, body.length]), body]);
 }
 
-test('Direct Install uses returned WebSocket port and confirms PS5 status', async () => {
+test('a local homebrew PKG uses the existing queue and waits for console completion', async () => {
   const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'ps5-direct-test-'));
-  const file = await fixturePkg(dir);
+  const file = await fixturePkg(dir, { homebrew: true });
   const selected = await selectPkg(file);
+  assert.equal(selected.details.title_id, 'HBRE00001');
+  assert.equal(selected.details.title_name, 'Community Demo');
+  let eligible = false;
   let sessionId = 'testsession';
   let headerReady = false;
   let installStarted = false;
@@ -167,17 +179,18 @@ test('Direct Install uses returned WebSocket port and confirms PS5 status', asyn
     if (req.url === '/api/version') { res.end('1.5.1'); return; }
     if (req.url === '/api/upload/status') { reply({ active: headerReady, header_ready: headerReady, session_id: headerReady ? sessionId : '' }); return; }
     if (req.url === '/api/poll') { reply({ is_installing: false, pkg_path: installStarted ? `live:${sessionId}` : '', completed: installStarted, failed: false, progress: installStarted ? 100 : 0 }); return; }
-    if (req.url === '/api/upload/check') { reply({ can_install: true }); return; }
+    if (req.url === '/api/upload/check') { reply({ can_install: eligible }); return; }
     if (req.url === '/api/queue' && req.method === 'POST') {
       let raw = ''; for await (const chunk of req) raw += chunk;
       const job = JSON.parse(raw).jobs[0]; owner = job.owner; admitted = true;
       assert.equal(job.total_bytes, selected.size); assert.equal(job.kind, selected.details.pkg_type);
+      assert.equal(job.title_id, 'HBRE00001');
       reply({ success: true, ids: [7] }); return;
     }
     if (req.url === '/api/queue') {
-      queuePolls++;
+      if (admitted) queuePolls++;
       reply({ jobs: admitted ? [{ id: 7, source_id: owner.slice(0, 16),
-        state: installStarted ? 'completed' : queuePolls === 2 ? 'queued' : 'preparing', progress: installStarted ? 100 : 0,
+        state: installStarted ? 'completed' : queuePolls === 1 ? 'queued' : 'preparing', progress: installStarted ? 100 : 0,
         path: installStarted ? 'live:' + sessionId : '' }] : [] }); return;
     }
     if (req.url === '/api/upload/init') {
@@ -197,7 +210,11 @@ test('Direct Install uses returned WebSocket port and confirms PS5 status', asyn
   });
   await new Promise(resolve => control.listen(0, '127.0.0.1', resolve));
   try {
-    const result = await install(selected, { address: '127.0.0.1', managerPort: control.address().port });
+    const target = { address: '127.0.0.1', managerPort: control.address().port };
+    await assert.rejects(install(selected, target), { code: 'PKG_INELIGIBLE' });
+    assert.equal(admitted, false);
+    eligible = true;
+    const result = await install(selected, target);
     assert.equal(result.status, 'confirmed');
     assert.equal(received, selected.size);
     assert.equal(installStarted, true);

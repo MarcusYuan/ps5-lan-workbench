@@ -128,7 +128,7 @@ All three modes follow the steps below. Follow Figure 1's branch in step 2. Down
 
 | Your task | Components to use | Confirm on PS5 |
 | --- | --- | --- |
-| Install a `.pkg` file | PKG Manager handles installation; runtime and firmware must be compatible | Installation result, then try launching |
+| Install a local `.pkg` file, including homebrew you are authorized to use | PKG Manager uses the console installation queue. A compatible runtime and firmware are required. | Wait for the PS5 to report completion, then verify launch on the console |
 | Send a complete game folder or `.exfat` / `.ffpkg` image | FTP Server receives files; ShadowMountPlus scans, registers and mounts with a compatible Kstuff environment | Scan and registration notifications, then try launching |
 | Manage files and payloads | FTP Server / Web File Manager manage files; Payload Manager manages payloads, as needed | The required service has started and is accessible |
 | Choose an entry for later launches | WebKit Autoloader and Y2JB Autoloader are different entries; Y2JB requires preparation and FTP installation below | Actual execution of the selected entry |
@@ -138,7 +138,7 @@ Third-party capabilities and compatibility depend on their documentation and har
 For a complete game folder or an `.exfat` / `.ffpkg` image, step 6 uses “Send game folder / image” as follows:
 
 1. Start an FTP Server that accepts anonymous login on PS5, using port `2121` by default. Send files to `/data/homebrew/`; existing destinations are rejected.
-2. Fully close the game on PS5 first. Under “Install components,” select **ShadowMountPlus 1.7beta2 (default)** or **1.7-beta5fix1 (optional update)**, click “Download” → “Load on PS5,” and confirm startup on the console. It needs a Kstuff environment matching your firmware; the current Kstuff FPKG test-version combination has not been verified on hardware. Both versions have separate caches; select beta2 to load it again. The update asks for latest Kstuff and no EtaHEN; its documentation points to EchoStretch Kstuff-lite. This tool also retains the drakmor test line; combination compatibility is unverified. Load one Kstuff line per boot and restart PS5 before switching.
+2. Fully close the game on PS5 first. Under “Install components,” select **ShadowMountPlus 1.7beta2 (default)** or **1.7beta12 (optional beta)**, click “Download” → “Load on PS5,” and confirm startup on the console. Back up ShadowMountPlus settings before trying beta12. It migrates the configuration, and loading beta2 again does not undo the migration. See the [detailed guide](guides/usage.en.md#shadowmountplus-image-loading) for runtime requirements and compatibility.
 3. Check ShadowMountPlus scan and game registration notifications on PS5, then try launching. An already uploaded `PPSA22999.exfat` does not need uploading again just to load the component.
 
 Images are scanned, registered and mounted by the loader; `.pkg` files are installed through PKG Manager. [ShadowMountPlus usage and troubleshooting](guides/usage.en.md#shadowmountplus-image-loading) · [Folder and image transfers](guides/usage.en.md#ftp-transfer-of-game-folders-and-images)

@@ -128,7 +128,7 @@ Windows 首次默认选中热点模式，macOS 默认单网卡；之后记住用
 
 | 你要做什么 | 使用哪些组件 | 到 PS5 确认什么 |
 | --- | --- | --- |
-| 安装 `.pkg` 文件 | PKG Manager 处理安装；运行环境及固件须兼容 | 安装结果，再尝试启动 |
+| 安装本地 `.pkg` 文件（含有权使用的社区自制应用） | PKG Manager 通过主机队列安装，需兼容的运行环境及固件 | 等待主机报告安装完成，再在 PS5 上确认能否启动 |
 | 发送完整游戏文件夹或 `.exfat`／`.ffpkg` 镜像 | FTP Server 接收文件；ShadowMountPlus 扫描、注册和挂载，需匹配的 Kstuff 环境 | 扫描、注册通知，再尝试启动 |
 | 管理文件和插件 | FTP Server／Web File Manager 管理文件；Payload Manager 管理载荷，按需选择 | 对应服务确实启动并可访问 |
 | 选择以后使用的启动入口 | WebKit Autoloader 与 Y2JB Autoloader 是不同入口；Y2JB 需按下文准备并通过 FTP 安装 | 所选入口实际执行结果 |
@@ -138,7 +138,7 @@ Windows 首次默认选中热点模式，macOS 默认单网卡；之后记住用
 完整游戏目录或 `.exfat`／`.ffpkg` 镜像在第 6 步使用“发送游戏目录 / 镜像”，具体操作如下：
 
 1. 在 PS5 启动支持匿名登录的 FTP Server，默认端口 `2121`，发送文件到 `/data/homebrew/`；已有同名目标会被拒绝。
-2. 先在 PS5 完全关闭游戏。在“安装插件”选择 **ShadowMountPlus 1.7beta2（默认）**或 **1.7-beta5fix1（可选新版）**，点击“下载” → “加载到 PS5”，到主机确认启动。它需要与固件匹配的 Kstuff 运行环境；当前 Kstuff FPKG 测试版组合未经实机验证。两个版本独立缓存，可选择 beta2 再次加载；新版要求最新版 Kstuff 且不要使用 EtaHEN，文档指向 EchoStretch Kstuff-lite；本工具同时保留 drakmor 测试线，组合兼容性待验证。每次启动选择一条 Kstuff 线，切换前重启 PS5。
+2. 先在 PS5 完全关闭游戏。在“安装插件”选择 **ShadowMountPlus 1.7beta2（默认）**或 **1.7beta12（可选测试版）**，点击“下载” → “加载到 PS5”，到主机确认启动。试用 beta12 前请备份 ShadowMountPlus 配置，因为新版会迁移配置，切回 beta2 不会撤销迁移。具体运行环境和兼容性见[详细指南](guides/usage.zh-CN.md#shadowmountplus-镜像加载)。
 3. 在 PS5 检查 ShadowMountPlus 的扫描和游戏注册通知，再尝试启动。已上传的 `PPSA22999.exfat` 无需仅为加载插件重新上传。
 
 镜像通过加载器扫描、注册和挂载，`.pkg` 则通过 PKG Manager 安装。[ShadowMountPlus 使用与排查](guides/usage.zh-CN.md#shadowmountplus-镜像加载) · [目录与镜像传输说明](guides/usage.zh-CN.md#游戏目录与镜像的-ftp-发送)

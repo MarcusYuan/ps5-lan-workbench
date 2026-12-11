@@ -2,11 +2,11 @@
 
 const CATALOG = Object.freeze({
   garlicSaveMgr: Object.freeze({
-    id: 'garlicSaveMgr', name: 'Garlic SaveMgr', version: 'v1.7', verification: 'sent',
+    id: 'garlicSaveMgr', name: 'Garlic SaveMgr', version: 'v2.0.4', verification: 'sent',
     source: 'https://github.com/earthonion/garlic-savemgr',
-    release: 'https://github.com/earthonion/garlic-savemgr/releases/tag/v1.7',
-    asset: 'garlic-savemgr.elf', size: 1497744,
-    sha256: '124051ab3a762474720ae53187d2920bc96d6be1d69aa298e715667efc385a2f',
+    release: 'https://github.com/earthonion/garlic-savemgr/releases/tag/v2.0.4',
+    asset: 'garlic-savemgr.elf', size: 1866616,
+    sha256: 'b2044181f43c3a5372796f56e2fffe866374b0523ecc985bc5edb9dcb488caf2',
   }),
   y2jb: Object.freeze({
     id: 'y2jb', name: 'Y2JB Autoloader', version: 'v1.0.0-fb17d16', format: 'dat', verification: 'ftp',
@@ -58,11 +58,11 @@ const CATALOG = Object.freeze({
       sha256: '60ad3a57276fa665b9b948ab18d068f7dbbdd0263d21eab6c88375c4a3bd13b6' }),
   }),
   payloadManager: Object.freeze({
-    id: 'payloadManager', name: 'Payload Manager', version: 'v0.5.2', verification: 'payloadManager',
+    id: 'payloadManager', name: 'Payload Manager', version: 'v0.6.6', verification: 'payloadManager',
     source: 'https://github.com/itsPLK/ps5-payload-manager',
-    release: 'https://github.com/itsPLK/ps5-payload-manager/releases/tag/v0.5.2',
-    asset: 'pldmgr_v0.5.2.elf', size: 2410776,
-    sha256: '62b3ba2a4937c2afc502f9a4e7242cca538610ebb4ae2800c7c6f72e7f268e7c',
+    release: 'https://github.com/itsPLK/ps5-payload-manager/releases/tag/v0.6.6',
+    asset: 'pldmgr_v0.6.6.elf', size: 2845144,
+    sha256: '43817f3d8bc7ab7fde0d38b042b16bd5593999ffca00cbcceef0d9efde087e43',
     license: 'GPL-3.0',
   }),
   shadowMountPlus: Object.freeze({
@@ -74,11 +74,11 @@ const CATALOG = Object.freeze({
     license: 'GPL-3.0',
   }),
   shadowMountPlusLatest: Object.freeze({
-    id: 'shadowMountPlusLatest', name: 'ShadowMountPlus 1.7-beta5fix1', version: '1.7-beta5fix1', verification: 'sent',
+    id: 'shadowMountPlusLatest', name: 'ShadowMountPlus 1.7beta12', version: '1.7beta12', verification: 'sent',
     source: 'https://github.com/drakmor/ShadowMountPlus',
-    release: 'https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7-beta5fix1',
-    asset: 'shadowmountplus.elf', size: 2498376,
-    sha256: 'e85fd63b705498488f39c09c9aea6f9fa22e0df2e932865de49a8cedf25172d5',
+    release: 'https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7beta12',
+    asset: 'shadowmountplus.elf', size: 3626576,
+    sha256: '8755172ec9bef1bff5453ea75606e0caf7c41b5963f94f5a1087e7e8c6d9b1bd',
     license: 'GPL-3.0',
   }),
   ftpServer: Object.freeze({
@@ -90,11 +90,11 @@ const CATALOG = Object.freeze({
     license: 'GPL-3.0',
   }),
   webFileManager: Object.freeze({
-    id: 'webFileManager', name: 'PS5 Web File Manager', version: 'v1.10', verification: 'sent',
+    id: 'webFileManager', name: 'PS5 Web File Manager', version: 'v1.16', verification: 'sent',
     source: 'https://github.com/owendswang/ps5-web-file-manager',
-    release: 'https://github.com/owendswang/ps5-web-file-manager/releases/tag/v1.10',
-    asset: 'web-file-mgr-v1.10.elf', size: 460568,
-    sha256: '409145ec9a1c338ecb5f6f917c3b057c4ba48bfae2e86d621e19dda7ac129bd3',
+    release: 'https://github.com/owendswang/ps5-web-file-manager/releases/tag/v1.16',
+    asset: 'web-file-mgr-v1.16.elf', size: 1019312,
+    sha256: 'ffbcb33767ff746a6a756b2b2835b27b08e58678b054cab6f46fcb0769f15471',
     license: 'GPL-3.0',
   }),
 });

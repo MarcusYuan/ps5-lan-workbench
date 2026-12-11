@@ -54,7 +54,7 @@ test('canceling a ShadowMountPlus download removes the temporary file and retain
   assert.deepEqual(await fs.readdir(dir), ['shadowMountPlus.elf']);
 });
 
-test('beta5-fix1 failure preserves beta2 in its independent cache', async t => {
+test('a failed beta12 download preserves the default beta2 cache', async t => {
   const dir = await cacheFixture(t);
   const beta2File = cachePath(dir, 'shadowMountPlus');
   const prior = Buffer.from('existing beta2 cache');
@@ -64,7 +64,8 @@ test('beta5-fix1 failure preserves beta2 in its independent cache', async t => {
   }), /checksum mismatch/);
   assert.deepEqual(await fs.readFile(beta2File), prior);
   assert.deepEqual(await fs.readdir(dir), ['shadowMountPlus.elf']);
-  assert.equal(component('shadowMountPlusLatest').prerelease, undefined);
+  assert.equal(component('shadowMountPlus').version, '1.7beta2');
+  assert.equal(component('shadowMountPlusLatest').version, '1.7beta12');
 });
 
 test('every downloadable component is exposed by a card or version choice in the shipped interface', async () => {

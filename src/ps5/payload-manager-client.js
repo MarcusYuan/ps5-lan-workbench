@@ -1,7 +1,9 @@
 'use strict';
 
+const { CATALOG } = require('../components/catalog');
+
 const PORT = 8084;
-const VERSION = '0.5.2';
+const VERSION = CATALOG.payloadManager.version.slice(1);
 const MAX_RESPONSE_BYTES = 16 * 1024;
 const UNREACHABLE = new Set(['ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH']);
 

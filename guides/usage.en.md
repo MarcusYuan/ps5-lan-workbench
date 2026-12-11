@@ -74,12 +74,12 @@ The app generates a self signed certificate with a SAN for the target domain and
 
 1. Enter and save the actual PS5 IPv4 address separately (default `192.168.100.2` in modes 1 and 2; check the assigned address on the console in hotspot mode). Confirm that ELF Loader accepts computer connections after injection. Saving the address does not probe PS5. DNS/web services use either the added adapter IP or the actual hotspot IP. Recheck both addresses after changing subnets or restarting the hotspot.
 2. Under “Install components,” inspect the upstream source and download the component you need. The app verifies the pinned release asset's SHA-256 hash. Only when you click “Load on PS5” does it check the default port 9021 and send the ELF. Confirm WebKit Autoloader and Kstuff FPKG operation on the PS5; PKG Manager readiness is checked through its default port 8844.
-3. Payload Manager v0.5.2 can be checked and its management page opened without a local ELF download. The app checks its version and service response on port 8084. Loading skips the send when it is already running; after a send the app waits up to 30 seconds for confirmation. Payload Manager may execute an existing console autoload list. This app does not change that list.
+3. Payload Manager v0.6.6 can be checked and its management page opened without a local ELF download. The app checks its version and service response on port 8084. If it is already running, the app skips the send. After a send the app waits up to 30 seconds for confirmation. Payload Manager may execute an existing console autoload list. This app does not change that list.
 4. Under “Install a local PKG,” select or drop one `.pkg` from your computer and click “Install on PS5.” The app transfers it in segments through PKG Manager Direct Install. This needs no SMB share and does not depend on port 9021. Keep the computer and source file available until the PS5 reports an installation result.
 
 On firmware 7.00–13.60, WebKit Autoloader's default ELF Loader may accept connections only from the PS5 itself. To send an ELF from a computer, first enable LAN connections according to the [upstream instructions](https://github.com/itsPLK/ps5-webkit-autoloader/blob/v0.6.1/README.md). Payload Manager and PKG Manager are different programs.
 
-Pinned releases: WebKit Autoloader v0.6.1, PKG Manager v1.5.1, EchoStretch Kstuff-lite v1.11 Beta / drakmor Kstuff FPKG 1.13-fpkg-dr-test5, Payload Manager v0.5.2, ShadowMountPlus 1.7beta2 (default) / 1.7-beta5fix1 (optional update), FTP Server 1.16-ng-stable, and PS5 Web File Manager v1.10. Download again if an older cache fails the new checksum; existing PS5 installations do not update automatically.
+Pinned releases: WebKit Autoloader v0.6.1, PKG Manager v1.5.1, EchoStretch Kstuff-lite v1.11 Beta / drakmor Kstuff FPKG 1.13-fpkg-dr-test5, Payload Manager v0.6.6, ShadowMountPlus 1.7beta2 (default) / 1.7beta12 (optional beta), FTP Server 1.16-ng-stable, and PS5 Web File Manager v1.16. Download again if an older cache fails the new checksum. Existing PS5 installations do not update automatically.
 
 [Autoloader v0.6.1](https://github.com/itsPLK/ps5-webkit-autoloader/releases/tag/v0.6.1) fixes Poops offsets for 9.05 / 11.40 / 11.60; upstream says Relapse still does not support 9.05 / 11.40. Download only when requested, then follow upstream installer instructions and confirm on the console. Hardware compatibility remains unverified.
 
@@ -111,13 +111,15 @@ If an older PKG Manager is running, wait for installations to finish, restart PS
 
 PKG Manager v1.5.1 uses a console queue: the desktop creates an owned job, maintains heartbeats, uploads after selection, attaches the RAM session and confirms the matching queue result. Cancellation targets only this job. Request acceptance, completed transfer and installed completion remain distinct.
 
+For homebrew, use “Install a local PKG” to choose a `.pkg` file you are authorized to use. The desktop checks the header and metadata. PKG Manager checks eligibility before the app submits it to the same queue. This release accepts local `.pkg` files. The `.fpkg` extension is pending verification, and `.ffpkg` remains a disk image format. A simulated console verified queue submission and status reporting. Actual homebrew installation and launch still need hardware testing.
+
 ### ShadowMountPlus image loading
 
 The app supports user-initiated download, verification and delivery of `shadowmountplus.elf` from [ShadowMountPlus 1.7beta2](https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7beta2). The ELF is not bundled. Its pinned size and SHA-256 were checked against the GitHub release asset. Upstream lists Kstuff-lite v1.07+ as its runtime environment and declares support through firmware 13.60 for the 1.7 series. This project has not verified specific firmware, games or the current Kstuff FPKG test-version combination.
 
-The version selector keeps **1.7beta2** as default and offers [1.7-beta5fix1](https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7-beta5fix1), replacing the old beta3 option. The update removes legacy Kstuff auto-pause and delay tuning, asks for latest Kstuff and no EtaHEN. Its README links to [EchoStretch Kstuff-lite v1.07+](https://github.com/EchoStretch/kstuff-lite), currently v1.11 Beta. This does not establish compatibility with drakmor test5. Hardware operation is unverified; it is not a confirmed fix for black screens.
+The version selector keeps **1.7beta2** as default and offers [1.7beta12](https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7beta12). The releases have independent caches and checksums. Beta12 introduces configuration format v2, automatically migrates to separate `config.ini` and `profiles.ini` files, and improves mount recovery. Back up your settings before trying it. Returning to beta2 changes the ELF. Restore your settings from the backup to undo the migration.
 
-To try it, fully close the game, select beta5-fix1 → “Download” → “Load on PS5”, and confirm startup on the console. Versions have independent caches and checksums. Returning to beta2 changes only the ELF; it does not restore console settings or data and does not require re-uploading games.
+The beta12 documentation still lists Kstuff-lite v1.07+ as its runtime environment. This project has yet to verify configuration migration, firmware and existing library compatibility, or the combination with drakmor test5 on hardware. [Upstream beta12 documentation](https://github.com/drakmor/ShadowMountPlus/blob/1.7beta12/README.md)
 
 1. Prepare an ELF Loader accepting computer connections and a compatible Kstuff environment on PS5.
 2. Fully close the game first. Under “Install components,” select the ShadowMountPlus version, then click “Download” → “Load on PS5.” Check for the ShadowMount+ startup notification on the console. “ELF sent” confirms transfer only; the app does not confirm service operation or scanning through the API.
@@ -125,7 +127,11 @@ To try it, fully close the game, select beta5-fix1 → “Download” → “Loa
 4. Place `sce_sys/param.json` and game files at the image root, without an extra directory layer. Wait for scanning and registration notifications, then try launching on PS5. By default, images mount on demand at game startup; upload completion does not establish registration or successful execution.
 5. If the startup notification is missing, check the ELF Loader. If a game entry is missing or startup fails, inspect `/data/shadowmount/debug.log` and console notifications, then check scan roots, image layout, integrity and runtime compatibility. Loading the component does not require re-uploading an existing image.
 
-The upstream management API defaults to PS5 loopback `127.0.0.1:10101`. This app does not automatically change its listener settings or offer remote scanning or mount control. Upstream warns that mounting images may cause shutdown problems or data corruption; back up important data before use. [Upstream usage and troubleshooting](https://github.com/drakmor/ShadowMountPlus/blob/1.7beta2/README.md)
+The default beta2 release listens on PS5 loopback `127.0.0.1:10101` for its management API. This app does not offer remote scanning or mount control. Upstream warns that mounting images may cause shutdown problems or data corruption. Back up important data before use. [Beta2 usage and troubleshooting](https://github.com/drakmor/ShadowMountPlus/blob/1.7beta2/README.md)
+
+### Kraken Mount (experimental reference)
+
+Kraken Mount v0.4.5 is a separate community mounting tool. Upstream documents direct mounting for compatible debug FPKGs. v0.4.4 added a file manager and `.pkg` installation, and v0.4.5 fixed a stuck sandbox cleanup that could block later operations. Kraken Mount requires ShadowMountPlus to be stopped, so evaluate them separately. PS5 Local Host does not integrate Kraken Mount. Firmware, package compatibility and launch results await hardware verification. [Kraken Mount v0.4.4](https://github.com/quer3q/kraken-mount/releases/tag/v0.4.4) · [v0.4.5](https://github.com/quer3q/kraken-mount/releases/tag/v0.4.5)
 
 ### FTP transfer of game folders and images
 
@@ -138,7 +144,7 @@ The upstream management API defaults to PS5 loopback `127.0.0.1:10101`. This app
 
 ### Garlic SaveMgr save management
 
-The app downloads and sends the ELF from [GitHub release v1.7](https://github.com/earthonion/garlic-savemgr/releases/tag/v1.7). Pinned size and SHA-256 were checked against GitHub asset metadata. The existing GitHub mirror option applies; the ELF is not bundled. This version refers to the GitHub Release, not the latest version on other branches or publishing sites.
+The app downloads and sends the ELF from [GitHub release v2.0.4](https://github.com/earthonion/garlic-savemgr/releases/tag/v2.0.4). Pinned size and SHA-256 were checked against GitHub asset metadata. The existing GitHub mirror option applies. The ELF is not bundled. This version refers to the public GitHub Release.
 
 1. Jailbreak the PS5 and start a LAN-accessible ELF Loader. Save the correct PS5 IPv4 address and ELF port (default 9021).
 2. Find Garlic SaveMgr under “Install components”, explicitly click “Download”, then “Load to PS5” after verification. Sending the ELF does not confirm service startup.

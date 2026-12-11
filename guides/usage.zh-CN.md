@@ -74,12 +74,12 @@ Windows 使用临时的 DHCP／静态地址共存设置；网卡已有可用地�
 
 1. 在顶部单独填写并保存 PS5 的实际 IPv4 地址（前两种模式默认 `192.168.100.2`；热点在主机核对自动取得的地址），确认注入后的 ELF Loader 已允许电脑连接。保存地址不会探测主机；电脑服务地址用于 DNS 和网页服务，可以是前两种模式的新增服务 IP，也可以是实际热点 IP。改用其他网段或重启热点后核对并更新两端地址。
 2. 在“安装插件”区查看上游来源，主动下载所需组件。应用会校验固定发布附件的 SHA-256；只有点击“加载到 PS5”后，才会检查默认 9021 端口并发送 ELF。WebKit Autoloader 与 Kstuff FPKG 发送后需在 PS5 上确认运行；PKG Manager 就绪情况通过默认 8844 接口检查。
-3. Payload Manager v0.5.2 的“检查状态”和“打开管理页面”无需先下载 ELF；应用通过固定端口 8084 检查版本与服务响应，确认后才打开官方页面。加载时若已运行则不重复发送；发送后最多等待 30 秒确认，超时只报告“已发送，启动未确认”。Payload Manager 可能执行主机已有自动加载列表，本应用不会修改该列表。
+3. Payload Manager v0.6.6 的“检查状态”和“打开管理页面”无需先下载 ELF；应用通过固定端口 8084 检查版本与服务响应，确认后才打开管理页面。加载时若已运行则不重复发送；发送后最多等待 30 秒确认，超时只报告“已发送，启动未确认”。Payload Manager 可能执行主机已有自动加载列表，本应用不会修改该列表。
 4. 在“安装本地 PKG”区选择或拖入电脑上的单个 `.pkg`，点击“安装到 PS5”。应用通过 PKG Manager Direct Install 分段传输，无需 SMB 共享，也不依赖 9021。保持电脑和源文件可用，直到 PS5 返回安装结果。
 
 在 7.00–13.60 固件上，WebKit Autoloader 默认 ELF Loader 可能仅接受 PS5 本机连接。若需从电脑发送 ELF，请先按[上游说明](https://github.com/itsPLK/ps5-webkit-autoloader/blob/v0.6.1/README.md)启用局域网连接。Payload Manager 与 PKG Manager 是不同程序。
 
-固定版本：WebKit Autoloader v0.6.1、PKG Manager v1.5.1、EchoStretch Kstuff-lite v1.11 Beta / drakmor Kstuff FPKG 1.13-fpkg-dr-test5、Payload Manager v0.5.2、ShadowMountPlus 1.7beta2（默认）/ 1.7-beta5fix1（可选新版）、FTP Server 1.16-ng-stable、PS5 Web File Manager v1.10。旧缓存若不匹配新版校验需重新下载；既有 PS5 安装不会自动升级。
+固定版本：WebKit Autoloader v0.6.1、PKG Manager v1.5.1、EchoStretch Kstuff-lite v1.11 Beta / drakmor Kstuff FPKG 1.13-fpkg-dr-test5、Payload Manager v0.6.6、ShadowMountPlus 1.7beta2（默认）/ 1.7beta12（可选测试版）、FTP Server 1.16-ng-stable、PS5 Web File Manager v1.16。旧缓存若不匹配新版校验需重新下载；既有 PS5 安装不会自动升级。
 
 [Autoloader v0.6.1](https://github.com/itsPLK/ps5-webkit-autoloader/releases/tag/v0.6.1) 修复了 9.05 / 11.40 / 11.60 的 Poops 偏移；上游说明 Relapse 仍不支持 9.05 / 11.40。只在用户点击“下载”时获取，下载后按上游说明加载安装器并在主机确认结果；固件兼容性待实机验证。
 
@@ -111,13 +111,15 @@ Kstuff 改为用户指定的 [GBAtemp test5 附件](https://gbatemp.net/attachme
 
 PKG Manager v1.5.1 使用主机安装队列：桌面创建独立归属任务，保持心跳，队列选中后上传并绑定 RAM 会话，通过对应队列任务确认结果。取消只针对本任务；主机接受请求、传输完成与安装成功仍分别报告。
 
+社区自制应用也从“安装本地 PKG”选择用户有权使用的 `.pkg` 文件。桌面端检查包头和元数据，PKG Manager 判断是否可装，通过后才提交到同一个队列。本版本只接收本地 `.pkg`，`.fpkg` 后缀尚未开放，`.ffpkg` 仍是镜像。社区样本在模拟主机上验证了入队及结果回报，实际安装和启动仍待实机确认。
+
 ### ShadowMountPlus 镜像加载
 
 本应用支持用户主动下载、校验并推送 [ShadowMountPlus 1.7beta2](https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7beta2) 的 `shadowmountplus.elf`；不将该 ELF 附带在构建包中。固定大小和 SHA-256 已与 GitHub 发布附件核对。上游说明列出 Kstuff-lite v1.07+ 作为运行环境，1.7 系列声明支持至 13.60；本项目尚未验证具体固件、游戏或当前 Kstuff FPKG 测试版的组合。
 
-版本默认保留 **1.7beta2**，可选 [1.7-beta5fix1](https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7-beta5fix1)，替代旧 beta3 选项。新版移除了旧 Kstuff 自动暂停和延迟调节，要求使用最新版 Kstuff 且不要使用 EtaHEN。README 链接指向 [EchoStretch Kstuff-lite v1.07+](https://github.com/EchoStretch/kstuff-lite)，该线当前为 v1.11 Beta；不能据此确认 drakmor test5 组合兼容。新版运行待实机验证，未确认能解决启动黑屏。
+版本默认保留 **1.7beta2**，可选 [1.7beta12](https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7beta12)。两个版本独立缓存和校验。beta12 引入配置格式 v2，自动迁移为 `config.ini` 和 `profiles.ini`，并改进挂载恢复。试用前备份原配置。切回 beta2 只更换 ELF，配置需要从备份恢复。
 
-试用方法：完全关闭游戏，选择 beta5-fix1 → “下载” → “加载到 PS5”，在主机确认启动。两个版本独立缓存和校验；切回 beta2 只更换 ELF，不恢复主机配置或数据，无需仅为切换插件重新上传游戏。
+beta12 上游仍列出 Kstuff-lite v1.07+ 作为运行环境。配置迁移、固件与现有库兼容性以及与 drakmor test5 的组合都待本项目实机验证。[beta12 上游说明](https://github.com/drakmor/ShadowMountPlus/blob/1.7beta12/README.md)
 
 1. 在 PS5 准备允许电脑连接的 ELF Loader 和兼容的 Kstuff 环境。
 2. 先完全关闭游戏，在“安装插件”选择 ShadowMountPlus 版本，再点击“下载” → “加载到 PS5”，检查主机的 ShadowMount+ 启动通知。本应用显示“ELF 已发送”只确认传输；未通过 API 确认服务运行或扫描结果。
@@ -125,7 +127,11 @@ PKG Manager v1.5.1 使用主机安装队列：桌面创建独立归属任务，�
 4. 镜像内部的 `sce_sys/param.json` 和游戏文件应位于镜像根目录，不要额外套一层目录。等待扫描与游戏注册通知，再在 PS5 尝试启动。默认按需在游戏启动时挂载镜像；上传完成不会自动证明已注册或可运行。
 5. 无启动通知时先检查 ELF Loader；无游戏入口或无法启动时，查看 `/data/shadowmount/debug.log` 与主机通知，再检查扫描目录、镜像结构、完整性及运行环境。不要仅为加载插件重复上传已有镜像。
 
-上游管理 API 默认为 PS5 本机 `127.0.0.1:10101`，当前应用不自动修改其网络监听配置、不提供远程扫描或挂载控制。上游明确提示镜像挂载可能造成关机问题或数据损坏，使用前备份重要数据。[上游使用与排查说明](https://github.com/drakmor/ShadowMountPlus/blob/1.7beta2/README.md)
+默认版 beta2 的上游管理 API 监听 PS5 本机 `127.0.0.1:10101`。应用不提供远程扫描或挂载控制。上游提示镜像挂载可能造成关机问题或数据损坏，使用前备份重要数据。[beta2 使用与排查说明](https://github.com/drakmor/ShadowMountPlus/blob/1.7beta2/README.md)
+
+### Kraken Mount（实验参考）
+
+Kraken Mount v0.4.5 是独立的社区挂载工具。上游记录了直接挂载兼容的调试 FPKG 的能力。v0.4.4 增加了文件管理页和 `.pkg` 安装入口，v0.4.5 修复了沙箱清理卡住后阻塞后续操作的问题。Kraken Mount 要求 ShadowMountPlus 已停止，两者应分开评估。PS5 Local Host 尚未集成 Kraken Mount，固件、包兼容性和启动结果均待实机验证。[Kraken Mount v0.4.4](https://github.com/quer3q/kraken-mount/releases/tag/v0.4.4) · [v0.4.5](https://github.com/quer3q/kraken-mount/releases/tag/v0.4.5)
 
 ### 游戏目录与镜像的 FTP 发送
 
@@ -138,7 +144,7 @@ PKG Manager v1.5.1 使用主机安装队列：桌面创建独立归属任务，�
 
 ### Garlic SaveMgr 存档管理
 
-应用提供 [GitHub 正式版 v1.7](https://github.com/earthonion/garlic-savemgr/releases/tag/v1.7) 的下载和 ELF 发送入口；固定大小和 SHA-256 已与 GitHub 附件元数据核对。可使用现有 GitHub 镜像加速；不随应用附带 ELF。此处版本指 GitHub Release，不代表其他分支或发布站点的最新版本。
+应用提供 [GitHub 正式版 v2.0.4](https://github.com/earthonion/garlic-savemgr/releases/tag/v2.0.4) 的下载和 ELF 发送入口；固定大小和 SHA-256 已与 GitHub 附件元数据核对。可使用现有 GitHub 镜像加速；不随应用附带 ELF。此处版本指 GitHub Release，不代表其他分支或发布站点的最新版本。
 
 1. PS5 先完成破解，并启动允许电脑连接的 ELF Loader。保存正确的 PS5 IPv4 和 ELF 端口（默认 9021）。
 2. 在“安装插件”找到 Garlic SaveMgr，主动点击“下载”，完成校验后点击“加载到 PS5”。发送完成不代表服务已启动。

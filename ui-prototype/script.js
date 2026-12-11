@@ -575,8 +575,10 @@
     elements.remoteCancel.disabled = remoteAction === 'cancel';
     elements.remoteDetails.hidden = !task?.error?.detail;
     elements.remoteRaw.textContent = task?.error?.detail || '';
+    const phaseKey = pkgTask?.phase === 'confirmed' ? 'pkg.confirmed' :
+      task?.type === 'game' && task.phase === 'uploading' ? 'game.uploading' : `remote.${task?.phase}`;
     elements.remoteStatus.textContent = task ?
-      `${task.label || ''} · ${task.target?.address || ''} · ${t(task.type === 'game' && task.phase === 'uploading' ? 'game.uploading' : `remote.${task.phase}`, { progress: Math.round(task.transferProgress ?? 0) })}${task.error ? ` · ${asText(task.error)}` : ''}` : '';
+      `${task.label || ''} · ${task.target?.address || ''} · ${t(phaseKey, { progress: Math.round(task.transferProgress ?? 0) })}${task.error ? ` · ${asText(task.error)}` : ''}` : '';
     for (const card of document.querySelectorAll('[data-component]')) {
       const id = card.dataset.component;
       const entry = state.components?.[id] || {};
